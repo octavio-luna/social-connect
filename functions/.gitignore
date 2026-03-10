@@ -1,0 +1,9 @@
+# Firebase and other sensitive files
+.env
+*.log
+
+# Dependencies
+node_modules/
+
+# Build files
+lib/

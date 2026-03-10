@@ -1,0 +1,136 @@
+{
+  "placeholderImages": [
+    {
+      "id": "user-avatar",
+      "description": "Main user avatar for agent Marco",
+      "imageUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxhdmF0YXJ8ZW58MHx8fHwxNzcwMjU4ODg3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man avatar"
+    },
+    {
+      "id": "avatar-elena",
+      "description": "Cute cat avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "cute cat"
+    },
+    {
+      "id": "avatar-john-smith",
+      "description": "Cute dog avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1583512603805-3cc6b41f3edb?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "cute dog"
+    },
+    {
+      "id": "avatar-anika",
+      "description": "Cute panda avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "cute panda"
+    },
+    {
+      "id": "avatar-carlos",
+      "description": "Cute red panda avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1542846889-201a3c715102?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "red panda"
+    },
+    {
+      "id": "avatar-david",
+      "description": "Cute koala avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1550189396-d08c863c0727?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "cute koala"
+    },
+    {
+      "id": "avatar-sophia",
+      "description": "Cute sloth avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1543834033-685324637a89?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "cute sloth"
+    },
+    {
+      "id": "avatar-support",
+      "description": "SConversations support agent avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1589254065909-b7086229d092?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "support robot"
+    },
+    {
+      "id": "post-image-1",
+      "description": "Social media logos on a phone",
+      "imageUrl": "https://images.unsplash.com/photo-1611605698335-8b1569810432?q=80&w=1080&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA==",
+      "imageHint": "social media"
+    },
+    {
+      "id": "post-image-2",
+      "description": "Person at a counter making a payment",
+      "imageUrl": "https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1080&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA==",
+      "imageHint": "customer service"
+    },
+    {
+      "id": "avatar-robot",
+      "description": "Cute robot avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1534723452862-4c874018d66d?q=80&w=800&auto=format&fit=crop",
+      "imageHint": "cute robot"
+    },
+    {
+      "id": "avatar-fox",
+      "description": "Cute fox avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1506619216599-9d16d0903dfd?q=80&w=800&auto=format&fit=crop",
+      "imageHint": "cute fox"
+    },
+    {
+      "id": "avatar-abstract",
+      "description": "Abstract colorful avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1542621334-0259c6d3765e?q=80&w=800&auto=format&fit=crop",
+      "imageHint": "abstract color"
+    },
+    {
+      "id": "avatar-monster",
+      "description": "Cute monster avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1616440369883-71b5a29a6b5e?q=80&w=800&auto=format&fit=crop",
+      "imageHint": "cute monster"
+    },
+    {
+      "id": "avatar-pixel",
+      "description": "Pixel art avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1628333578722-0294f83716c7?q=80&w=800&auto=format&fit=crop",
+      "imageHint": "pixel art"
+    },
+    {
+      "id": "avatar-landscape",
+      "description": "Landscape painting avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?q=80&w=800&auto=format&fit=crop",
+      "imageHint": "landscape painting"
+    },
+    {
+      "id": "tour-dashboard",
+      "description": "Screenshot of the dashboard",
+      "imageUrl": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1080&auto=format&fit=crop",
+      "imageHint": "analytics dashboard"
+    },
+    {
+      "id": "tour-inbox",
+      "description": "Screenshot of the inbox",
+      "imageUrl": "https://images.unsplash.com/photo-1586953208448-3151cf797f37?q=80&w=1080&auto=format&fit=crop",
+      "imageHint": "email inbox"
+    },
+    {
+      "id": "tour-comments",
+      "description": "Screenshot of the comments section",
+      "imageUrl": "https://images.unsplash.com/photo-1516321497487-e288fb19713f?q=80&w=1080&auto=format&fit=crop",
+      "imageHint": "social media"
+    },
+    {
+      "id": "tour-agents",
+      "description": "Screenshot of team management",
+      "imageUrl": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1080&auto=format&fit=crop",
+      "imageHint": "team meeting"
+    },
+    {
+      "id": "tour-internal-chat",
+      "description": "Screenshot of a chat application",
+      "imageUrl": "https://images.unsplash.com/photo-1522125670776-3c7abb882bc2?q=80&w=1080&auto=format&fit=crop",
+      "imageHint": "chat application"
+    },
+    {
+      "id": "tour-settings",
+      "description": "Screenshot of a settings page",
+      "imageUrl": "https://images.unsplash.com/photo-1504221507732-5246c045949b?q=80&w=1080&auto=format&fit=crop",
+      "imageHint": "settings page"
+    }
+  ]
+}

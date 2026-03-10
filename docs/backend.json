@@ -1,0 +1,423 @@
+{
+  "entities": {
+    "Conversation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Conversation",
+      "type": "object",
+      "description": "Represents a conversation between an agent and a customer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the conversation."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to the Customer account (the company). (Relationship: Customer 1:N Conversation)"
+        },
+        "agentId": {
+          "type": "string",
+          "description": "Reference to the Agent assigned to the conversation. (Relationship: Agent 1:N Conversation)"
+        },
+        "channel": {
+          "type": "string",
+          "description": "The channel through which the conversation is taking place (e.g., WhatsApp, Email, Instagram)."
+        },
+        "state": {
+          "type": "string",
+          "description": "The current state of the conversation (e.g., open, closed, pending)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the conversation was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the conversation was last updated.",
+          "format": "date-time"
+        },
+        "tagIds": {
+          "type": "array",
+          "description": "References to Tags associated with the conversation. (Relationship: Tag N:N Conversation)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "isDemo": {
+          "type": "boolean",
+          "description": "Flag to indicate if this is a demo conversation."
+        }
+      },
+      "required": [
+        "id",
+        "customerId",
+        "channel",
+        "state",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Message": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Message",
+      "type": "object",
+      "description": "Represents a message within a conversation.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the message."
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Reference to the Conversation this message belongs to. (Relationship: Conversation 1:N Message)"
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Reference to the User (Agent or Customer) who sent the message."
+        },
+        "senderType": {
+          "type": "string",
+          "description": "Indicates whether the sender is an agent or a customer."
+        },
+        "content": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp indicating when the message was sent.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "conversationId",
+        "senderId",
+        "senderType",
+        "content",
+        "timestamp"
+      ]
+    },
+    "Customer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Customer",
+      "type": "object",
+      "description": "Represents a customer account/company using the system. The document ID is the UID of the admin/owner.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the customer (matches the admin's UID)."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the company/customer."
+        },
+        "email": {
+          "type": "string",
+          "description": "The primary contact email for the company.",
+          "format": "email"
+        },
+        "plan": {
+          "type": "string",
+          "description": "The current subscription plan for the customer.",
+          "enum": [
+            "BASIC",
+            "GROWTH",
+            "PRO"
+          ]
+        },
+        "extraAgents": {
+          "type": "number",
+          "description": "Number of extra agent licenses purchased."
+        },
+        "totalCreditsAvailable": {
+          "type": "number",
+          "description": "The current total available credits in the general pool."
+        },
+        "totalCreditsMonthly": {
+          "type": "number",
+          "description": "Total monthly credits included in the plan."
+        },
+        "waCapMonthly": {
+          "type": "number",
+          "description": "Monthly cap for credits that can be consumed by WhatsApp."
+        },
+        "waCreditsUsedMonth": {
+          "type": "number",
+          "description": "Credits consumed by WhatsApp in the current billing cycle."
+        },
+        "demoModeEnabled": {
+            "type": "boolean",
+            "description": "Flag to indicate if demo mode is enabled for the customer."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "plan"
+      ]
+    },
+    "Agent": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Agent",
+      "type": "object",
+      "description": "Represents an agent/user within a customer account.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the agent (matches their UID)."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the agent."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the agent.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the agent, determining their permissions.",
+          "enum": ["admin", "developer_demo", "usuario_normal"]
+        },
+        "accountStatus": {
+          "type": "string",
+          "description": "The status of the agent's account, either active or inactive.",
+          "enum": ["active", "inactive"]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "role"
+      ]
+    },
+    "UserProfile": {
+        "title": "User Profile",
+        "type": "object",
+        "description": "Stores user-specific data, including their mapping to a customer account.",
+        "properties": {
+            "customerId": {
+                "type": "string",
+                "description": "The ID of the customer account this user belongs to."
+            },
+            "role": {
+                "type": "string",
+                "enum": ["admin", "developer_demo", "usuario_normal"]
+            }
+        },
+        "required": ["customerId", "role"]
+    },
+    "Tag": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Tag",
+      "type": "object",
+      "description": "Represents a tag used to categorize conversations.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the tag."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the tag (e.g., urgent, VIP)."
+        },
+        "color": {
+          "type": "string",
+          "description": "The color associated with the tag (e.g., red, blue)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "color"
+      ]
+    },
+    "PendingInvite": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Pending Invite",
+      "type": "object",
+      "description": "Represents a pending invitation for a user to join a company as an agent.",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The email of the user being invited."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "The ID of the customer company the user is invited to."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "The name of the company the user is invited to."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role assigned to the invited user upon joining.",
+          "enum": ["agent"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the invitation was created."
+        }
+      },
+      "required": [
+        "email",
+        "companyId",
+        "companyName",
+        "role"
+      ]
+    },
+    "CannedResponse": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Canned Response",
+      "type": "object",
+      "description": "Represents a pre-written response that an agent can use.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the canned response."
+        },
+        "title": {
+          "type": "string",
+          "description": "A short title for the response (e.g., 'Saludo')."
+        },
+        "content": {
+          "type": "string",
+          "description": "The full text content of the response."
+        }
+      },
+      "required": ["id", "title", "content"]
+    },
+    "CreditEvent": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Credit Event",
+      "type": "object",
+      "description": "Represents a single transaction that affects a customer's credit balance. Used for auditing.",
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "description": "The ID of the agent who initiated the event, if applicable."
+        },
+        "channel": {
+          "type": "string",
+          "enum": [ "WhatsApp", "Facebook", "Instagram", "Email" ]
+        },
+        "delta": {
+          "type": "number",
+          "description": "The amount of credits added (positive) or deducted (negative)."
+        },
+        "source": {
+          "type": "string",
+          "description": "The source of the event (e.g., 'consumeCredit', 'monthly_reset', 'stripe_purchase')."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [ "delta", "source", "createdAt" ]
+    },
+     "AddonPurchase": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Add-on Purchase",
+      "type": "object",
+      "description": "Represents a one-time purchase of an add-on like extra agents or credits.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["agent", "credits", "wa_boost"],
+          "description": "The type of add-on purchased."
+        },
+        "agentsAdded": { "type": "number" },
+        "creditsAdded": { "type": "number" },
+        "waCapAdded": { "type": "number" },
+        "purchaseDate": { "type": "string", "format": "date-time" },
+        "status": {
+          "type": "string",
+          "enum": ["active", "refunded"],
+          "description": "The status of the purchase."
+        },
+        "refundedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "purchaseDate", "status"]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "google.com"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": { "$ref": "#/entities/UserProfile" },
+          "description": "Stores a mapping from a user's UID to their customer account and role for quick lookups."
+        }
+      },
+      {
+        "path": "/customers/{customerId}",
+        "definition": {
+          "entityName": "Customer",
+          "schema": { "$ref": "#/entities/Customer" },
+          "description": "Stores customer company profiles. The document ID is the UID of the company's admin."
+        }
+      },
+      {
+        "path": "/customers/{customerId}/creditEvents/{eventId}",
+        "definition": {
+          "entityName": "CreditEvent",
+          "schema": { "$ref": "#/entities/CreditEvent" },
+          "description": "Stores an audit trail of all credit transactions for a customer. Written by backend functions."
+        }
+      },
+      {
+        "path": "/customers/{customerId}/addonPurchases/{purchaseId}",
+        "definition": {
+          "entityName": "AddonPurchase",
+          "schema": { "$ref": "#/entities/AddonPurchase" },
+          "description": "Stores a record of one-time add-on purchases. Written by backend functions."
+        }
+      },
+      {
+        "path": "/customers/{customerId}/agents/{agentId}",
+        "definition": {
+          "entityName": "Agent",
+          "schema": { "$ref": "#/entities/Agent" },
+          "description": "Stores agent profiles belonging to a specific customer company."
+        }
+      },
+      {
+        "path": "/pendingInvites/{inviteId}",
+        "definition": {
+          "entityName": "PendingInvite",
+          "schema": { "$ref": "#/entities/PendingInvite" },
+          "description": "Stores pending invitations for agents to join a company."
+        }
+      },
+      {
+        "path": "/conversations/{conversationId}",
+        "definition": {
+          "entityName": "Conversation",
+          "schema": { "$ref": "#/entities/Conversation" },
+          "description": "Top-level collection for all conversations. Access is controlled via customerId field."
+        }
+      },
+      {
+        "path": "/stripeEventsProcessed/{eventId}",
+        "definition": {
+          "description": "Used for idempotency to track processed Stripe webhook events. No schema needed."
+        }
+      }
+    ]
+  }
+}
