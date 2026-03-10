@@ -1,0 +1,61 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sconnect-db
+    environment:
+      POSTGRES_DB: socialconnect
+      POSTGRES_USER: socialconnect
+      POSTGRES_PASSWORD: socialconnect
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U socialconnect -d socialconnect"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ./functions
+      dockerfile: Dockerfile
+    env_file:
+      - ./functions/.env
+    container_name: sconnect-backend
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      DATABASE_URL: postgresql://socialconnect:socialconnect@db:5432/socialconnect
+      DATABASE_SSL: "false"
+      FRONTEND_APP_URL: http://localhost:3001
+      FACEBOOK_APP_ID: 11
+      FACEBOOK_APP_SECRET: 11
+      FACEBOOK_REDIRECT_URI: http://localhost:8080/api/auth/facebook/callback
+      INSTAGRAM_REDIRECT_URI: http://localhost:8080/api/auth/instagram/callback
+      CREDENTIALS_ENCRYPTION_KEY_ID: local-dev-key
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_BACKEND_URL: http://localhost:8080
+    container_name: sconnect-frontend
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_BACKEND_URL: http://localhost:8080
+    ports:
+      - "3001:3000"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

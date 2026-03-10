@@ -78,6 +78,12 @@ export function InboxLayout() {
   const [supervisorView, setSupervisorView] = useState<'global' | 'mine'>('mine');
   const [statusFilter, setStatusFilter] = useState<Status | 'all'>('open');
   const [isCannedResponsesOpen, setIsCannedResponsesOpen] = useState(true);
+    const [isInboxLoading, setIsInboxLoading] = useState(false);
+    const [inboxError, setInboxError] = useState<string | null>(null);
+    const [inboxMeta, setInboxMeta] = useState<{
+        enterpriseResolved: boolean;
+        connectedChannelsCount: number;
+    } | null>(null);
 
   const isSupervisor = true;
   const showSupervisorToggle = true;
@@ -91,7 +97,6 @@ export function InboxLayout() {
   }, []);
 
   const isDemoMode = customerData?.demoModeEnabled;
-  const hasIntegrations = customerData?.integrations && Object.values(customerData.integrations).some(v => v === true);
 
   useEffect(() => {
     if (customerLoading) return;
@@ -99,11 +104,117 @@ export function InboxLayout() {
     if (isDemoMode) {
       setConversations(demoConversationsData);
     } else {
-      // If not in demo mode, we don't load any real data to prevent permission errors,
-      // as per the requirement to show empty states.
-      setConversations([]);
+            setConversations([]);
     }
   }, [isDemoMode, customerLoading]);
+
+    useEffect(() => {
+        if (customerLoading || isDemoMode || !user?.uid) {
+            return;
+        }
+
+        const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080';
+        const target = new URL('/api/inbox/conversations', backendUrl);
+        target.searchParams.set('enterpriseId', user.uid);
+        target.searchParams.set('sync', 'true');
+
+        let cancelled = false;
+        setIsInboxLoading(true);
+        setInboxError(null);
+        setInboxMeta(null);
+
+        fetch(target.toString())
+            .then(async (response) => {
+                if (!response.ok) {
+                    const body = await response.text();
+                    throw new Error(body || 'Failed to load inbox conversations');
+                }
+                return response.json() as Promise<{
+                    conversations?: Array<{
+                        id: string;
+                        channel: 'facebook' | 'instagram';
+                        status: 'open' | 'pending' | 'closed';
+                        customerName: string;
+                        createdAt: string;
+                        agentName?: string | null;
+                        messages: Array<{
+                            id: string;
+                            direction: 'inbound' | 'outbound';
+                            senderKind: 'contact' | 'agent' | 'system';
+                            senderId: string;
+                            content: string;
+                            sentAt: string;
+                        }>;
+                    }>;
+                    meta?: {
+                        enterpriseResolved?: boolean;
+                        connectedChannelsCount?: number;
+                    };
+                }>;
+            })
+            .then((payload) => {
+                if (cancelled) {
+                    return;
+                }
+
+                setInboxMeta({
+                    enterpriseResolved: payload.meta?.enterpriseResolved ?? true,
+                    connectedChannelsCount: payload.meta?.connectedChannelsCount ?? 0,
+                });
+
+                const mapped: Conversation[] = (payload.conversations ?? []).map((item) => {
+                    const sortedMessages = [...item.messages].sort(
+                        (a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime(),
+                    );
+                    const lastMessage = sortedMessages[sortedMessages.length - 1];
+
+                    return {
+                        id: item.id,
+                        customerName: item.customerName,
+                        customerAvatarId: 'avatar-robot',
+                        channel: item.channel === 'facebook' ? 'Facebook' : 'Instagram',
+                        status: item.status,
+                        tags: [],
+                        lastMessage: lastMessage?.content ?? '',
+                        timestamp: lastMessage?.sentAt ?? item.createdAt,
+                        createdAt: item.createdAt,
+                        agentName: item.agentName ?? '',
+                        messages: sortedMessages.map((message) => ({
+                            id: message.id,
+                            content: message.content,
+                            timestamp: message.sentAt,
+                            sender:
+                                message.direction === 'inbound'
+                                    ? 'customer'
+                                    : message.senderKind === 'agent'
+                                        ? 'Agent'
+                                        : 'system',
+                            type: 'message',
+                            status: message.direction === 'outbound' ? 'sent' : undefined,
+                        })),
+                    };
+                });
+
+                setConversations(mapped);
+            })
+            .catch((error: unknown) => {
+                if (cancelled) {
+                    return;
+                }
+                setConversations([]);
+                setInboxError(error instanceof Error ? error.message : 'Could not load inbox data');
+                setInboxMeta(null);
+            })
+            .finally(() => {
+                if (!cancelled) {
+                    setIsInboxLoading(false);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [customerLoading, isDemoMode, user?.uid]);
 
   useEffect(() => {
     if (conversations.length > 0) {
@@ -217,7 +328,11 @@ export function InboxLayout() {
     );
   }
 
-  if (!isDemoMode && !hasIntegrations) {
+    const showMissingEnterpriseMessage = inboxMeta?.enterpriseResolved === false;
+    const showConnectedNoMessagesMessage =
+        (inboxMeta?.connectedChannelsCount ?? 0) > 0 && !showMissingEnterpriseMessage;
+
+    if (!isDemoMode && !isInboxLoading && conversations.length === 0) {
      return (
       <div className="flex h-full items-center justify-center text-center">
           <Card className="w-full max-w-lg p-8">
@@ -227,7 +342,13 @@ export function InboxLayout() {
               </div>
               <CardTitle>Tu Bandeja de Entrada está vacía</CardTitle>
               <CardDescription>
-                Conecta tus canales de comunicación para empezar a recibir mensajes o activa el modo de demostración para explorar la plataforma.
+                                {inboxError
+                                    ? 'No se pudo cargar la bandeja desde el backend. Verifica que el backend esté activo y vuelve a intentar.'
+                                    : showMissingEnterpriseMessage
+                                        ? 'No pudimos vincular tu usuario con una empresa en la base de datos. Repite la conexión de Facebook desde la pantalla de conexión.'
+                                        : showConnectedNoMessagesMessage
+                                            ? 'Tu canal está conectado, pero aún no encontramos conversaciones con mensajes. Envía un DM nuevo a tu página y vuelve a cargar esta vista.'
+                                            : 'Conecta tus canales de comunicación para empezar a recibir mensajes o activa el modo de demostración para explorar la plataforma.'}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex justify-center gap-4">

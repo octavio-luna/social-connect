@@ -1,241 +1,119 @@
-# Social Connect Backend (Firebase App Hosting Compatible)
+# Social Connect Backend (Reset: Step 1-2)
 
-A standalone Node.js + TypeScript Express backend designed for Firebase App Hosting (container/server runtime).
+This backend was reset to a clean Express + SQL baseline.
 
-## Stack
-- Node.js 18+
-- TypeScript
-- Express
-- axios
-- dotenv (local development)
-- Firebase Admin SDK (Firestore)
+## Current Scope
+- Canonical runtime: Express server in `src/server.ts`
+- App composition: `src/app.ts`
+- Health endpoints: `GET /health`, `GET /readyz`
+- SQL platform scaffold: `src/platform/sql/*`
+- Migration tool: `node-pg-migrate`
 
-## Project Structure
+Business routes (webhooks/messages/OAuth) are intentionally not implemented yet.
 
-```txt
-functions/
-  package.json
-  tsconfig.json
-  .env.example
-  src/
-    server.ts
-    config/
-      env.ts
-      firebase.ts
-      logger.ts
-    controllers/
-      messagesController.ts
-      webhookController.ts
-# Messaging Backend (Firebase Functions v2)
+## Step 4 API Surface
 
-## Stack
-- Node.js + TypeScript
-- Firebase Cloud Functions v2
-- Express (mounted in HTTPS function)
-- Firebase Admin SDK + Firestore
-- dotenv for local env loading
-- axios for Meta Graph API calls
+- `POST /api/enterprises`
+	- Creates a tenant enterprise.
+	- Payload: `{ name, slug?, ownerAuthUserId?, ownerEmail?, ownerDisplayName? }`
 
-## Folder structure
+- `POST /api/channel-connections`
+	- Creates a channel connection for an enterprise.
+	- Payload: `{ enterpriseId, channel, providerAccountId, providerPageId?, displayName?, status?, metadata? }`
+	- Allowed channels: `whatsapp`, `facebook`, `instagram`
 
-```txt
-functions/
-  src/
-    app.ts
-    index.ts
-    config/
-      env.ts
-      firebase.ts
-    controllers/
-      messagesController.ts
-      webhookController.ts
-    middleware/
-      errorMiddleware.ts
-    routes/
-      messageRoutes.ts
-      webhookRoutes.ts
-    services/
-      firestoreService.ts
-      metaMessagingService.ts
-      webhookService.ts
-    middleware/
-      errorMiddleware.ts
-    types/
-      messaging.ts
-```
+- `POST /api/webhooks/:channel`
+	- Ingests raw webhook events with idempotency on `(channel, deliveryId)`.
+	- Payload: `{ enterpriseId?, deliveryId?, eventType?, payload? }`
+	- For `instagram`, parser writes incoming DMs into `messages` and comment updates into `comment_events`.
 
-Build output:
-
-```txt
-dist/server.js
-```
-
-## API
-
-### `POST /api/messages`
-
-    types/
-      messaging.ts
-  .env.example
-```
-
-## Environment variables
-Copy `.env.example` to `.env` for local development:
+## Setup
+From `functions/`:
 
 ```bash
-cp .env.example .env
-```
-
-Required:
-- `META_ACCESS_TOKEN`
-- `META_PHONE_NUMBER_ID`
-- `META_PAGE_ID`
-- `META_WEBHOOK_VERIFY_TOKEN`
-
-Optional:
-- `META_APP_SECRET` (for `x-hub-signature-256` validation)
-
-## API
-
-### `POST /api/messages`
-Request body:
-
-```json
-{
-  "platform": "facebook",
-  "recipientId": "USER_ID_OR_PHONE",
-  "message": "Hello from App Hosting"
-}
-```
-
-Supported platform values:
-- `facebook`
-- `instagram`
-- `whatsapp`
-
-### `GET /webhook`
-Meta verification endpoint. Validates:
-- `hub.mode`
-- `hub.verify_token`
-- returns `hub.challenge`
-
-### `POST /webhook`
-Receives inbound Meta events:
-- optional `x-hub-signature-256` validation when `META_APP_SECRET` is configured
-- logs payload
-- persists parsed inbound messages to Firestore
-
-## Firestore Document Shape
-Used by Meta for webhook verification (`hub.mode`, `hub.verify_token`, `hub.challenge`).
-
-### `POST /webhook`
-Receives incoming events from Meta, validates signature when `META_APP_SECRET` is set, logs payloads, and stores incoming messages in Firestore.
-
-## Example Firestore document
-Collection: `messages`
-
-```json
-{
-  "platform": "whatsapp",
-  "recipientId": "15551234567",
-  "message": "Hello",
-  "status": "sent",
-  "direction": "outgoing",
-  "timestamp": "serverTimestamp()",
-  "metaMessageId": "wamid..."
-}
-```
-
-Incoming messages are saved with:
-  "message": "Hi there!",
-  "status": "sent",
-  "direction": "outgoing",
-  "timestamp": "serverTimestamp()",
-  "metaMessageId": "wamid.HBgLN..."
-}
-```
-
-Incoming messages include:
-
-```json
-{
-  "status": "received",
-  "direction": "incoming",
-  "rawEvent": {
-    "...": "full webhook payload"
-  }
-}
-```
-
-## Local Setup
-
-```bash
-cd functions
 cp .env.example .env
 npm install
 npm run build
-npm start
+npm run dev
 ```
 
-Server starts on:
-- `process.env.PORT`
-- fallback: `8080`
+## Environment Variables
+- `NODE_ENV` (default `development`)
+- `PORT` (default `8080`)
+- `DATABASE_URL` (required for SQL readiness checks and migrations)
+- `DATABASE_SSL` (`true`/`false`)
+- `FRONTEND_APP_URL` (frontend base URL for OAuth callback redirects)
+- `FACEBOOK_APP_ID`
+- `FACEBOOK_APP_SECRET`
+- `FACEBOOK_REDIRECT_URI` (must match Facebook app configuration)
+- `INSTAGRAM_REDIRECT_URI` (must match Facebook app configuration)
+- `CREDENTIALS_ENCRYPTION_KEY_ID`
 
-## cURL Examples
+## Facebook OAuth Endpoints
 
-Send message:
+- `GET /api/auth/facebook/start?enterpriseId=<id>`
+  - Starts Facebook OAuth flow.
+
+- `GET /api/auth/facebook/callback`
+  - Completes Facebook OAuth flow.
+  - Creates a `facebook` channel connection and stores access token for that connection.
+
+- `GET /api/auth/instagram/start?enterpriseId=<id>`
+	- Starts Instagram OAuth flow.
+
+- `GET /api/auth/instagram/callback`
+	- Completes Instagram OAuth flow.
+	- Creates an `instagram` channel connection (mapped from linked Facebook Page) and stores access token.
+
+## Migration Commands
+From `functions/`:
 
 ```bash
-curl -X POST http://localhost:8080/api/messages \
-  "rawEvent": { "...": "full webhook payload" }
+npm run migrate:create -- init_schema
+npm run migrate:up
+npm run migrate:down
+```
+
+## Instagram Webhook Quick Test
+
+Post to `POST /api/webhooks/instagram` with payload wrapper:
+
+```json
+{
+	"deliveryId": "ig-test-1",
+	"eventType": "instagram_webhook",
+	"payload": {
+		"object": "instagram",
+		"entry": [
+			{
+				"id": "<instagram_business_account_id>",
+				"time": 1741500000,
+				"messaging": [
+					{
+						"sender": { "id": "178900000000001" },
+						"recipient": { "id": "<instagram_business_account_id>" },
+						"timestamp": 1741500000123,
+						"message": { "mid": "mid.123", "text": "Hello from IG" }
+					}
+				],
+				"changes": [
+					{
+						"field": "comments",
+						"value": {
+							"id": "179000000000001",
+							"text": "Great post!",
+							"verb": "add",
+							"created_time": 1741500000,
+							"from": { "id": "178900000000001", "username": "sample_user" },
+							"media": { "id": "180000000000001" }
+						}
+					}
+				]
+			}
+		]
+	}
 }
 ```
 
-## cURL examples
-
-```bash
-curl -X POST "http://127.0.0.1:5001/<PROJECT_ID>/us-central1/api/api/messages" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "platform": "whatsapp",
-    "recipientId": "15551234567",
-    "message": "Hello from local"
-  }'
-```
-
-Verify webhook:
-
-```bash
-curl "http://localhost:8080/webhook?hub.mode=subscribe&hub.verify_token=your_verify_token&hub.challenge=12345"
-```
-
-Inbound webhook simulation:
-
-```bash
-curl -X POST http://localhost:8080/webhook \
-  -H "Content-Type: application/json" \
-  -d '{"object":"whatsapp_business_account","entry":[]}'
-```
-
-## Firebase App Hosting Deployment Notes
-- App Hosting expects a standard Node server process and injects `PORT`.
-- This project uses `npm run build` then `npm start` (`node dist/server.js`).
-- Do **not** use Firebase Functions SDK for request handling in this backend.
-- Configure env vars/secrets in Firebase App Hosting settings (or linked secret manager).
-- Ensure runtime identity/service account has Firestore read/write permissions.
-    "message": "Hello from emulator"
-  }'
-```
-
-```bash
-curl "http://127.0.0.1:5001/<PROJECT_ID>/us-central1/api/webhook?hub.mode=subscribe&hub.verify_token=your_verify_token&hub.challenge=12345"
-```
-
-## Deploy
-
-```bash
-npm run build
-firebase deploy --only functions:api
-```
-
-Set production env vars with Firebase secrets/variables before deploy.
+## Legacy Archive
+Previous backend code was archived under `functions/_legacy/` for rollback and reference.

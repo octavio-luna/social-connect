@@ -448,7 +448,7 @@ export const createCheckoutSession = functions.onCall(
     }
     const {priceId, mode = "subscription"} = data;
     const customerId = context.auth.uid;
-    const appUrl = process.env.APP_URL || "http://localhost:3000";
+    const appUrl = process.env.APP_URL || "http://localhost:3001";
 
     if (!priceId) {
       throw new functions.HttpsError("invalid-argument", "A 'priceId' is required.");

@@ -19,7 +19,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Separator } from '@/components/ui/separator';
 import { WhatsAppIcon, FacebookIcon, InstagramIcon, TikTokIcon } from '@/components/icons';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDocumentNonBlocking, getFunctions, httpsCallable } from '@/firebase';
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { ApiIntegrationGuide } from '@/components/api-integration-guide';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -316,9 +316,11 @@ export default function SettingsPage() {
             return;
         }
         try {
-            const functions = getFunctions();
-            const purchaseAddonCallable = httpsCallable(functions, 'purchaseAddon');
-            await purchaseAddonCallable({ type, ...payload });
+            console.info('Addon purchase disabled during backend migration', { type, payload });
+            toast({
+                title: 'Función en mantenimiento',
+                description: 'Las compras de add-ons están temporalmente deshabilitadas mientras migramos el backend.',
+            });
 
             if (type === 'agent' && currentPlan === 'BASIC') {
                 const oldTotal = extraAgents;
@@ -330,7 +332,7 @@ export default function SettingsPage() {
                 }
             }
 
-            toast({ title: '¡Compra Exitosa!', description: `Tu add-on ha sido añadido a tu cuenta.` });
+            toast({ title: 'Migración en progreso', description: 'No se realizó ningún cargo durante esta fase.' });
 
         } catch (error: any) {
             console.error("Addon Purchase Error:", error);
@@ -346,10 +348,11 @@ export default function SettingsPage() {
         if (!addonToCancel || !customerData) return;
 
         try {
-            const functions = getFunctions();
-            const cancelAddonCallable = httpsCallable(functions, 'cancelAddon');
-            await cancelAddonCallable({ addonId: addonToCancel.id });
-            toast({ title: 'Add-on Cancelado', description: `${addonToCancel.description} ha sido reembolsado.` });
+            console.info('Addon cancellation disabled during backend migration', { addonId: addonToCancel.id });
+            toast({
+                title: 'Función en mantenimiento',
+                description: 'La cancelación de add-ons está temporalmente deshabilitada mientras migramos el backend.',
+            });
         } catch (error: any) {
             console.error("Addon Cancellation Error:", error);
             toast({ variant: 'destructive', title: 'Error de Cancelación', description: error.message || 'No se pudo cancelar el add-on.' });

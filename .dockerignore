@@ -1,0 +1,16 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+functions/node_modules
+functions/dist
+functions/.env
+functions/.env.local
+Dockerfile
+functions/Dockerfile

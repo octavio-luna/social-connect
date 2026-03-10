@@ -1,10 +1,10 @@
 export const logger = {
   info: (message: string, meta?: unknown): void => {
     if (meta) {
-      console.log(`[INFO] ${message}`, meta);
+      console.info(`[INFO] ${message}`, meta);
       return;
     }
-    console.log(`[INFO] ${message}`);
+    console.info(`[INFO] ${message}`);
   },
   warn: (message: string, meta?: unknown): void => {
     if (meta) {

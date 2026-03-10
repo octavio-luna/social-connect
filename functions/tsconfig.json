@@ -12,13 +12,6 @@
     "resolveJsonModule": true,
     "sourceMap": true,
     "baseUrl": "."
-    "forceConsistentCasingInFileNames": true,
-    "baseUrl": ".",
-    "paths": {
-      "axios": [
-        "axios/index"
-      ]
-    }
   },
   "include": [
     "src/**/*.ts"

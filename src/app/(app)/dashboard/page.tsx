@@ -30,7 +30,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from '@/components/ui/separator';
 import { WhatsAppIcon } from '@/components/icons';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { useUser, useFirestore, useDoc, useMemoFirebase, getFunctions, httpsCallable } from '@/firebase';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
 
@@ -268,13 +268,10 @@ export default function DashboardPage() {
             return;
         }
         try {
-            const functions = getFunctions();
-            const purchaseAddonCallable = httpsCallable(functions, 'purchaseAddon');
-            await purchaseAddonCallable({ type, pack });
-            
+            console.info('Addon purchase disabled during backend migration', { type, pack });
             toast({
-                title: '¡Compra Exitosa!',
-                description: `Tu add-on ha sido añadido a tu cuenta.`,
+                title: 'Función en mantenimiento',
+                description: 'Las compras de add-ons están temporalmente deshabilitadas mientras migramos el backend.',
             });
         } catch (error: any) {
             console.error("Addon Purchase Error:", error);
